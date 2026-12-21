@@ -1,127 +1,104 @@
 package req1964.somnilingua.enrollment.dto;
 
-import static req1964.somnilingua.shared.util.FilterUtils.addIfNotNull;
+import static req1964.somnilingua.shared.util.FilterUtils.inFilter;
+import static req1964.somnilingua.shared.util.FilterUtils.textFilter;
 
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.JPAExpressions;
+import com.querydsl.jpa.JPQLSubQuery;
 import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import jakarta.persistence.criteria.Subquery;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
-import org.springframework.data.jpa.domain.Specification;
-import req1964.somnilingua.activity.domain.Activity;
+import req1964.somnilingua.activity.domain.QActivity;
 import req1964.somnilingua.cefr.domain.CefrLevel;
-import req1964.somnilingua.enrollment.domain.LanguageEnrollment;
+import req1964.somnilingua.enrollment.domain.QLanguageEnrollment;
 import req1964.somnilingua.shared.util.DateUtils;
-import req1964.somnilingua.shared.util.FilterUtils;
+import req1964.somnilingua.user.domain.QUser;
 import req1964.somnilingua.user.domain.User;
 
 public class LanguageEnrollmentsSearchRequestSpecifications {
 
-  public static Specification<LanguageEnrollment> build(
+  public static BooleanBuilder build(
       LanguageEnrollmentsSearchCriteria criteria, List<CefrLevel> cefrLevels, User user) {
 
-    return (root, query, cb) -> {
-      List<Predicate> predicates = new ArrayList<>();
-      predicates.add(cb.equal(root.get("user"), user));
+    BooleanBuilder b = new BooleanBuilder();
+    QLanguageEnrollment qLanguageEnrollment = QLanguageEnrollment.languageEnrollment;
+    QUser qUser = QUser.user;
 
-      if (criteria == null) {
-        return cb.and(predicates.toArray(new Predicate[0]));
-      }
+    b.and(qUser.eq(user));
 
-      addIfNotNull(predicates, FilterUtils.textFilter(cb, root.get("language").get("name"),
-          criteria.getName()));
-      addIfNotNull(predicates, FilterUtils.inFilter(root.get("language").get("id"),
-          criteria.getLanguageIds()));
-      addIfNotNull(predicates, hasActivityToday(criteria.getHasActivityToday(), root, query, cb,
-          DateUtils.atStartOfDay(),
-          DateUtils.atEndOfDay()));
-      addIfNotNull(predicates,
-          hasReachedGoalToday(criteria.getGoalDoneToday(), root, query, cb,
-              DateUtils.atStartOfDay(),
-              DateUtils.atEndOfDay()));
-      addIfNotNull(predicates,
-          currentLevelsIn(criteria.getCurrentLevels(), cefrLevels, root, query, cb));
+    b.and(textFilter(qLanguageEnrollment.language.name, criteria.getName()));
+    b.and(inFilter(qLanguageEnrollment.language.id, criteria.getLanguageIds()));
+    b.and(hasActivityToday(criteria.getHasActivityToday(), qLanguageEnrollment,
+        DateUtils.atStartOfDay(), DateUtils.atEndOfDay()));
+    b.and(hasReachedGoalToday(criteria.getGoalDoneToday(), qLanguageEnrollment,
+        DateUtils.atStartOfDay(), DateUtils.atEndOfDay()));
+    b.and(currentLevelsIn(criteria.getCurrentLevels(), cefrLevels, qLanguageEnrollment));
 
-      return cb.and(predicates.toArray(new Predicate[0]));
-    };
+    return b;
   }
 
-  private static Predicate hasActivityToday(
+  private static BooleanExpression hasActivityToday(
       Boolean value,
-      Root<LanguageEnrollment> root,
-      CriteriaQuery<?> query,
-      CriteriaBuilder cb,
+      QLanguageEnrollment languageEnrollment,
       Instant startOfDay,
       Instant endOfDay
   ) {
     if (value == null) {
       return null;
     }
+    QActivity activity = new QActivity("activityToday");
 
-    Subquery<Integer> subquery = query.subquery(Integer.class);
-    Root<Activity> activity = subquery.from(Activity.class);
-    subquery.select(cb.literal(1));
-    subquery.where(
-        cb.equal(activity.get("languageEnrollment"), root),
-        cb.greaterThanOrEqualTo(activity.get("createdAt"), startOfDay),
-        cb.lessThan(activity.get("createdAt"), endOfDay)
-    );
+    BooleanExpression exists = JPAExpressions.selectOne()
+        .from(activity)
+        .where(activity.languageEnrollment.eq(languageEnrollment),
+            activity.createdAt.goe(startOfDay),
+            activity.createdAt.lt(endOfDay))
+        .exists();
 
-    Predicate exists = cb.exists(subquery);
-    return value ? exists : cb.not(exists);
+    return value ? exists : exists.not();
   }
 
-  private static Predicate hasReachedGoalToday(
+  private static BooleanExpression hasReachedGoalToday(
       Boolean value,
-      Root<LanguageEnrollment> root,
-      CriteriaQuery<?> query,
-      CriteriaBuilder cb,
+      QLanguageEnrollment languageEnrollment,
       Instant startOfDay,
       Instant endOfDay
   ) {
     if (value == null) {
       return null;
     }
-    Subquery<Long> totalMinutes = query.subquery(Long.class);
-    Root<Activity> activity = totalMinutes.from(Activity.class);
+    QActivity activity = new QActivity("activityGoalToday");
 
-    totalMinutes.select(cb.coalesce(cb.sumAsLong(activity.get("minutes")), 0L));
+    JPQLSubQuery<Long> totalMinutes = JPAExpressions.select(activity.minutes.sumLong().coalesce(0L))
+        .from(activity)
+        .where(activity.languageEnrollment.eq(languageEnrollment),
+            activity.createdAt.goe(startOfDay),
+            activity.createdAt.lt(endOfDay));
 
-    totalMinutes.where(
-        cb.equal(activity.get("languageEnrollment"), root),
-        cb.greaterThanOrEqualTo(activity.get("createdAt"), startOfDay),
-        cb.lessThan(activity.get("createdAt"), endOfDay)
-    );
+    BooleanExpression reached = totalMinutes.goe(languageEnrollment.dailyGoalMinutes.sumLong());
 
-    Predicate done = cb.greaterThanOrEqualTo(totalMinutes, cb.toLong(root.get("dailyGoalMinutes")));
-
-    return value ? done : cb.not(done);
+    return value ? reached : reached.not();
   }
 
-  private static Predicate currentLevelsIn(
+  private static BooleanBuilder currentLevelsIn(
       List<String> levels,
       List<CefrLevel> cefrLevels,
-      Root<LanguageEnrollment> root,
-      CriteriaQuery<?> query,
-      CriteriaBuilder cb
+      QLanguageEnrollment languageEnrollment
   ) {
     if (levels == null || levels.isEmpty()) {
       return null;
     }
 
-    Subquery<Long> totalMinutes = query.subquery(Long.class);
-    Root<Activity> activity = totalMinutes.from(Activity.class);
+    QActivity activity = new QActivity("activityLevels");
 
-    totalMinutes.select(cb.coalesce(cb.sumAsLong(activity.get("minutes")), 0L));
+    JPQLSubQuery<Long> totalMinutes = JPAExpressions
+        .select(activity.minutes.sumLong().coalesce(0L))
+        .from(activity)
+        .where(activity.languageEnrollment.eq(languageEnrollment));
 
-    totalMinutes.where(
-        cb.equal(activity.get("languageEnrollment"), root)
-    );
-
-    List<Predicate> ranges = new ArrayList<>();
+    BooleanBuilder ranges = new BooleanBuilder();
 
     for (int i = 0; cefrLevels.size() > i; i++) {
       CefrLevel level = cefrLevels.get(i);
@@ -133,16 +110,15 @@ public class LanguageEnrollmentsSearchRequestSpecifications {
       boolean isLast = i == cefrLevels.size() - 1;
 
       if (isLast) {
-        ranges.add(cb.greaterThanOrEqualTo(totalMinutes, (long) level.getMinutes()));
+        ranges.or(totalMinutes.goe((long) level.getMinutes()));
       } else {
         CefrLevel next = cefrLevels.get(i + 1);
-        ranges.add(
-            cb.between(totalMinutes, (long) level.getMinutes(), (long) next.getMinutes() - 1));
+        long from = level.getMinutes();
+        long to = next.getMinutes() - 1L;
+        ranges.or(totalMinutes.goe(from).and(totalMinutes.loe(to)));
       }
     }
-
-    return ranges.isEmpty() ? null : cb.or(ranges);
-
+    return ranges.hasValue() ? ranges : null;
   }
 
 }

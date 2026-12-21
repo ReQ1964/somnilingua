@@ -1,5 +1,6 @@
 package req1964.somnilingua.enrollment.service;
 
+import com.querydsl.core.BooleanBuilder;
 import jakarta.transaction.Transactional;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
@@ -89,12 +90,12 @@ public class EnrollmentService {
 
     List<CefrLevel> cefrLevels = cefrRepository.findAll();
 
-    Specification<LanguageEnrollment> specs = LanguageEnrollmentsSearchRequestSpecifications.build(
+    BooleanBuilder specs = LanguageEnrollmentsSearchRequestSpecifications.build(
         request.getCriteria(), cefrLevels, user);
 
     Page<LanguageEnrollment> languageEnrollments = enrollmentRepository.findAll(specs,
         request.toPageable());
-    
+
     List<Long> ids = languageEnrollments.stream().map(LanguageEnrollment::getId).toList();
 
     List<LanguageEnrollmentActivityStats> stats = ids.isEmpty() ? List.of()

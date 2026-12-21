@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.stereotype.Repository;
 import req1964.somnilingua.enrollment.domain.LanguageEnrollment;
 import req1964.somnilingua.enrollment.dto.LanguageEnrollmentActivityStats;
@@ -13,7 +14,7 @@ import req1964.somnilingua.user.domain.User;
 
 @Repository
 public interface EnrollmentRepository extends JpaRepository<LanguageEnrollment, Long>,
-    JpaSpecificationExecutor<LanguageEnrollment> {
+    QuerydslPredicateExecutor<LanguageEnrollment> {
 
   boolean existsByUserAndLanguage(User user, Language language);
 

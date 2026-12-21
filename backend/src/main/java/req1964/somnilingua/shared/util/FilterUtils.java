@@ -1,5 +1,10 @@
 package req1964.somnilingua.shared.util;
 
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.ComparableExpression;
+import com.querydsl.core.types.dsl.LiteralExpression;
+import com.querydsl.core.types.dsl.SimpleExpression;
+import com.querydsl.core.types.dsl.StringExpression;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
@@ -10,30 +15,29 @@ import req1964.somnilingua.shared.dto.DynamicFilterValue;
 
 public class FilterUtils {
 
-  public static Predicate textFilter(CriteriaBuilder cb,
-      Expression<String> field, DynamicFilterValue filter) {
+  public static BooleanExpression textFilter(StringExpression field, DynamicFilterValue filter) {
     if (filter == null || !StringUtils.hasText(filter.getValue())) {
       return null;
     }
 
     String value = escapeLike(filter.getValue().trim().toLowerCase());
-    Expression<String> lowerField = cb.lower(field);
+    StringExpression lowerField = field.lower();
 
     return switch (filter.getKind()) {
-      case STARTS_WITH -> cb.like(lowerField, value + "%");
-      case LIKE -> cb.like(lowerField, "%" + value + "%");
+      case STARTS_WITH -> lowerField.like(value + "%", '\\');
+      case LIKE -> lowerField.like("%" + value + "%", '\\');
     };
   }
 
-  public static <T> Predicate equalFilter(CriteriaBuilder cb, Expression<?> field, T filter) {
+  public static <T> BooleanExpression equalFilter(SimpleExpression<T> field, T filter) {
     if (filter == null) {
       return null;
     }
 
-    return cb.equal(field, filter);
+    return field.eq(filter);
   }
 
-  public static <T> Predicate inFilter(Expression<?> field, Collection<T> filter) {
+  public static <T> BooleanExpression inFilter(SimpleExpression<T> field, Collection<T> filter) {
     if (filter == null || filter.isEmpty()) {
       return null;
     }
@@ -41,13 +45,21 @@ public class FilterUtils {
     return field.in(filter);
   }
 
-  private <Y extends Comparable<? super Y>> Predicate between(
-      CriteriaBuilder cb,
-      Expression<Y> field,
+  private <Y extends Comparable<? super Y>> BooleanExpression between(
+      ComparableExpression<Y> field,
       Y from,
       Y to
   ) {
-    return cb.between(field, from, to);
+    if (from == null && to == null) {
+      return null;
+    }
+    if (from == null) {
+      return field.loe(to);
+    }
+    if (to == null) {
+      return field.goe(from);
+    }
+    return field.between(from, to);
   }
 
   private static String escapeLike(String value) {
@@ -55,12 +67,6 @@ public class FilterUtils {
         .replace("\\", "\\\\")
         .replace("%", "\\%")
         .replace("_", "\\_");
-  }
-
-  public static void addIfNotNull(List<Predicate> predicates, Predicate predicate) {
-    if (predicate != null) {
-      predicates.add(predicate);
-    }
   }
 
 }

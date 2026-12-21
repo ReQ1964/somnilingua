@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.querydsl.core.BooleanBuilder;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -230,7 +231,7 @@ class EnrollmentServiceTest {
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAll(any(Specification.class), eq(PAGEABLE)))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
         eq(List.of(ENROLLMENT_ID)), any(LocalDate.class)))
@@ -257,7 +258,7 @@ class EnrollmentServiceTest {
     assertThat(response.getCefrProgress().getNextLevel()).isEqualTo("A1");
     assertThat(response.getCefrProgress().getProgressPercent()).isEqualTo(3L);
 
-    verify(enrollmentRepository).findAll(any(Specification.class), eq(PAGEABLE));
+    verify(enrollmentRepository).findAll(any(BooleanBuilder.class), eq(PAGEABLE));
     verify(enrollmentRepository)
         .findActivityStatsByLanguageEnrollmentIds(
             eq(List.of(ENROLLMENT_ID)), any(LocalDate.class));
@@ -293,7 +294,7 @@ class EnrollmentServiceTest {
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAll(any(Specification.class), eq(PAGEABLE)))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(cefrRepository.findAll())
         .thenReturn(List.of());
@@ -334,7 +335,7 @@ class EnrollmentServiceTest {
     assertThat(response2.getCefrProgress().getNextLevel()).isEqualTo("A2");
     assertThat(response2.getCefrProgress().getProgressPercent()).isEqualTo(50L);
 
-    verify(enrollmentRepository).findAll(any(Specification.class), eq(PAGEABLE));
+    verify(enrollmentRepository).findAll(any(BooleanBuilder.class), eq(PAGEABLE));
     verify(cefrService).calculateCefrLevel(100L, levels);
     verify(cefrService).calculateCefrLevel(500L, levels);
     verify(enrollmentRepository)
@@ -357,7 +358,7 @@ class EnrollmentServiceTest {
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAll(any(Specification.class), eq(PAGEABLE)))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
         eq(List.of(ENROLLMENT_ID, 2L)), any(LocalDate.class)))
@@ -379,7 +380,7 @@ class EnrollmentServiceTest {
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAll(any(Specification.class), eq(PAGEABLE)))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
 
     //when
@@ -415,7 +416,7 @@ class EnrollmentServiceTest {
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAll(any(Specification.class), eq(PAGEABLE)))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
         eq(List.of(ENROLLMENT_ID)), any(LocalDate.class)))
@@ -446,7 +447,8 @@ class EnrollmentServiceTest {
 
     //then
     assertThatThrownBy(
-        () -> enrollmentService.getPaginatedLanguageEnrollments(createSearchRequest())).isInstanceOf(
+        () -> enrollmentService.getPaginatedLanguageEnrollments(
+            createSearchRequest())).isInstanceOf(
         ResourceNotFoundException.class);
     verifyNoInteractions(enrollmentRepository, cefrRepository, cefrService);
   }
