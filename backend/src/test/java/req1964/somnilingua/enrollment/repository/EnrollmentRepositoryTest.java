@@ -26,6 +26,7 @@ import req1964.somnilingua.language.domain.Language;
 import req1964.somnilingua.language.repository.LanguageRepository;
 import req1964.somnilingua.shared.dto.DynamicFilterValue;
 import req1964.somnilingua.shared.enums.FilterKind;
+import req1964.somnilingua.shared.util.DateUtils;
 import req1964.somnilingua.user.domain.User;
 import req1964.somnilingua.user.repository.UserRepository;
 
@@ -80,7 +81,8 @@ public class EnrollmentRepositoryTest {
     var result = enrollmentRepository
         .findActivityStatsByLanguageEnrollmentIds(
             List.of(testEnrollment.getId()),
-            LocalDate.now()
+            DateUtils.atStartOfDay(),
+            DateUtils.atEndOfDay()
         );
 
     assertThat(result).singleElement().satisfies(stats -> {
@@ -98,10 +100,12 @@ public class EnrollmentRepositoryTest {
         WHERE fk_language_enrollment_id = :language_enrollment_id
         """, Map.of("language_enrollment_id", testEnrollment.getId()));
 
+    LocalDate today = LocalDate.of(2026, 10, 11);
     List<LanguageEnrollmentActivityStats> result = enrollmentRepository
         .findActivityStatsByLanguageEnrollmentIds(
             List.of(testEnrollment.getId()),
-            LocalDate.of(2026, 10, 11)
+            DateUtils.atStartOfDay(today),
+            DateUtils.atEndOfDay(today)
         );
 
     assertThat(result).singleElement().satisfies(stats -> {

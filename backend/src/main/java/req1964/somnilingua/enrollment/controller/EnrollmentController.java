@@ -50,7 +50,7 @@ public class EnrollmentController {
   )
   @GetMapping()
   public PageResponse<LanguageEnrollmentResponse> getPaginatedLanguageEnrollments(
-      LanguageEnrollmentsSearchRequest request) {
+      @Valid LanguageEnrollmentsSearchRequest request) {
     return enrollmentService.getPaginatedLanguageEnrollments(request);
   }
 

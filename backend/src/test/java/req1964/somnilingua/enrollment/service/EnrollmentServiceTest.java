@@ -12,7 +12,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.querydsl.core.BooleanBuilder;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -234,9 +234,9 @@ class EnrollmentServiceTest {
     when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
-        eq(List.of(ENROLLMENT_ID)), any(LocalDate.class)))
+        eq(List.of(ENROLLMENT_ID)), any(Instant.class), any(Instant.class)))
         .thenReturn(stats);
-    when(cefrRepository.findAll())
+    when(cefrRepository.findAllByOrderBySortOrderAsc())
         .thenReturn(levels);
     when(cefrService.calculateCefrLevel(100L, levels))
         .thenReturn(progress);
@@ -261,7 +261,7 @@ class EnrollmentServiceTest {
     verify(enrollmentRepository).findAll(any(BooleanBuilder.class), eq(PAGEABLE));
     verify(enrollmentRepository)
         .findActivityStatsByLanguageEnrollmentIds(
-            eq(List.of(ENROLLMENT_ID)), any(LocalDate.class));
+            eq(List.of(ENROLLMENT_ID)), any(Instant.class), any(Instant.class));
     verify(cefrService).calculateCefrLevel(100L, levels);
 
   }
@@ -296,12 +296,10 @@ class EnrollmentServiceTest {
         .thenReturn(Optional.of(user));
     when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
-    when(cefrRepository.findAll())
-        .thenReturn(List.of());
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
-        eq(List.of(ENROLLMENT_ID, 2L)), any(LocalDate.class)))
+        eq(List.of(ENROLLMENT_ID, 2L)), any(Instant.class), any(Instant.class)))
         .thenReturn(stats);
-    when(cefrRepository.findAll())
+    when(cefrRepository.findAllByOrderBySortOrderAsc())
         .thenReturn(levels);
     when(cefrService.calculateCefrLevel(100L, levels))
         .thenReturn(progress);
@@ -340,7 +338,7 @@ class EnrollmentServiceTest {
     verify(cefrService).calculateCefrLevel(500L, levels);
     verify(enrollmentRepository)
         .findActivityStatsByLanguageEnrollmentIds(
-            eq(List.of(ENROLLMENT_ID, 2L)), any(LocalDate.class));
+            eq(List.of(ENROLLMENT_ID, 2L)), any(Instant.class), any(Instant.class));
   }
 
 
@@ -361,7 +359,7 @@ class EnrollmentServiceTest {
     when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
-        eq(List.of(ENROLLMENT_ID, 2L)), any(LocalDate.class)))
+        eq(List.of(ENROLLMENT_ID, 2L)), any(Instant.class), any(Instant.class)))
         .thenReturn(stats);
 
     //when
@@ -370,7 +368,7 @@ class EnrollmentServiceTest {
     //then
     verify(enrollmentRepository, times(1))
         .findActivityStatsByLanguageEnrollmentIds(
-            eq(List.of(ENROLLMENT_ID, 2L)), any(LocalDate.class));
+            eq(List.of(ENROLLMENT_ID, 2L)), any(Instant.class), any(Instant.class));
   }
 
   @Test
@@ -391,8 +389,8 @@ class EnrollmentServiceTest {
     assertThat(result.getData()).isEmpty();
     assertThat(result.getMeta().getTotalElements()).isEqualTo(0);
     verify(enrollmentRepository, never())
-        .findActivityStatsByLanguageEnrollmentIds(any(), any(LocalDate.class));
-    verify(cefrRepository).findAll();
+        .findActivityStatsByLanguageEnrollmentIds(any(), any(Instant.class), any(Instant.class));
+    verify(cefrRepository).findAllByOrderBySortOrderAsc();
     verifyNoInteractions(cefrService);
 
   }
@@ -419,9 +417,9 @@ class EnrollmentServiceTest {
     when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
-        eq(List.of(ENROLLMENT_ID)), any(LocalDate.class)))
+        eq(List.of(ENROLLMENT_ID)), any(Instant.class), any(Instant.class)))
         .thenReturn(stats);
-    when(cefrRepository.findAll()).thenReturn(levels);
+    when(cefrRepository.findAllByOrderBySortOrderAsc()).thenReturn(levels);
     when(cefrService.calculateCefrLevel(0L, levels))
         .thenReturn(progress);
 

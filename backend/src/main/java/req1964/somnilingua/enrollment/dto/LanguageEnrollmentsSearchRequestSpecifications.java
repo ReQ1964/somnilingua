@@ -5,6 +5,7 @@ import static req1964.somnilingua.shared.util.FilterUtils.textFilter;
 
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.JPQLSubQuery;
 import java.time.Instant;
@@ -13,7 +14,6 @@ import req1964.somnilingua.activity.domain.QActivity;
 import req1964.somnilingua.cefr.domain.CefrLevel;
 import req1964.somnilingua.enrollment.domain.QLanguageEnrollment;
 import req1964.somnilingua.shared.util.DateUtils;
-import req1964.somnilingua.user.domain.QUser;
 import req1964.somnilingua.user.domain.User;
 
 public class LanguageEnrollmentsSearchRequestSpecifications {
@@ -23,17 +23,18 @@ public class LanguageEnrollmentsSearchRequestSpecifications {
 
     BooleanBuilder b = new BooleanBuilder();
     QLanguageEnrollment qLanguageEnrollment = QLanguageEnrollment.languageEnrollment;
-    QUser qUser = QUser.user;
 
-    b.and(qUser.eq(user));
+    b.and(qLanguageEnrollment.user.eq(user));
 
-    b.and(textFilter(qLanguageEnrollment.language.name, criteria.getName()));
-    b.and(inFilter(qLanguageEnrollment.language.id, criteria.getLanguageIds()));
-    b.and(hasActivityToday(criteria.getHasActivityToday(), qLanguageEnrollment,
-        DateUtils.atStartOfDay(), DateUtils.atEndOfDay()));
-    b.and(hasReachedGoalToday(criteria.getGoalDoneToday(), qLanguageEnrollment,
-        DateUtils.atStartOfDay(), DateUtils.atEndOfDay()));
-    b.and(currentLevelsIn(criteria.getCurrentLevels(), cefrLevels, qLanguageEnrollment));
+    if (criteria != null) {
+      b.and(textFilter(qLanguageEnrollment.language.name, criteria.getName()));
+      b.and(inFilter(qLanguageEnrollment.language.id, criteria.getLanguageIds()));
+      b.and(hasActivityToday(criteria.getHasActivityToday(), qLanguageEnrollment,
+          DateUtils.atStartOfDay(), DateUtils.atEndOfDay()));
+      b.and(hasReachedGoalToday(criteria.getGoalDoneToday(), qLanguageEnrollment,
+          DateUtils.atStartOfDay(), DateUtils.atEndOfDay()));
+      b.and(currentLevelsIn(criteria.getCurrentLevels(), cefrLevels, qLanguageEnrollment));
+    }
 
     return b;
   }
@@ -117,7 +118,7 @@ public class LanguageEnrollmentsSearchRequestSpecifications {
         ranges.or(totalMinutes.goe(from).and(totalMinutes.loe(to)));
       }
     }
-    return ranges.hasValue() ? ranges : null;
+    return ranges.hasValue() ? ranges : new BooleanBuilder(Expressions.FALSE);
   }
 
 }

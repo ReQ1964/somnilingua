@@ -2,11 +2,11 @@ package req1964.somnilingua.enrollment.service;
 
 import com.querydsl.core.BooleanBuilder;
 import jakarta.transaction.Transactional;
-import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import req1964.somnilingua.activity.domain.Activity;
 import req1964.somnilingua.cefr.domain.CefrLevel;
@@ -14,11 +14,10 @@ import req1964.somnilingua.cefr.dto.CefrProgressResponse;
 import req1964.somnilingua.cefr.repository.CefrRepository;
 import req1964.somnilingua.cefr.service.CefrService;
 import req1964.somnilingua.enrollment.domain.LanguageEnrollment;
-import req1964.somnilingua.enrollment.dto.LanguageEnrollmentActivityStats;
 import req1964.somnilingua.enrollment.dto.ActivityStatsResponse;
 import req1964.somnilingua.enrollment.dto.CreateEnrollmentRequest;
+import req1964.somnilingua.enrollment.dto.LanguageEnrollmentActivityStats;
 import req1964.somnilingua.enrollment.dto.LanguageEnrollmentResponse;
-import req1964.somnilingua.enrollment.dto.LanguageEnrollmentsSearchCriteria;
 import req1964.somnilingua.enrollment.dto.LanguageEnrollmentsSearchRequest;
 import req1964.somnilingua.enrollment.dto.LanguageEnrollmentsSearchRequestSpecifications;
 import req1964.somnilingua.enrollment.mapper.ActivityStatsMapper;
@@ -30,12 +29,9 @@ import req1964.somnilingua.language.repository.LanguageRepository;
 import req1964.somnilingua.shared.dto.PageResponse;
 import req1964.somnilingua.shared.exception.ConflictException;
 import req1964.somnilingua.shared.exception.ResourceNotFoundException;
+import req1964.somnilingua.shared.util.DateUtils;
 import req1964.somnilingua.user.domain.User;
 import req1964.somnilingua.user.repository.UserRepository;
-
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Transactional
 @Service
@@ -88,7 +84,7 @@ public class EnrollmentService {
     User user = userRepository.findById(DEV_USER_ID)
         .orElseThrow(() -> new ResourceNotFoundException("User", DEV_USER_ID));
 
-    List<CefrLevel> cefrLevels = cefrRepository.findAll();
+    List<CefrLevel> cefrLevels = cefrRepository.findAllByOrderBySortOrderAsc();
 
     BooleanBuilder specs = LanguageEnrollmentsSearchRequestSpecifications.build(
         request.getCriteria(), cefrLevels, user);
@@ -99,7 +95,8 @@ public class EnrollmentService {
     List<Long> ids = languageEnrollments.stream().map(LanguageEnrollment::getId).toList();
 
     List<LanguageEnrollmentActivityStats> stats = ids.isEmpty() ? List.of()
-        : enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(ids, LocalDate.now());
+        : enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(ids,
+            DateUtils.atStartOfDay(), DateUtils.atEndOfDay());
 
     Map<Long, ActivityStatsResponse> statsByLanguageEnrollmentId = stats.stream().collect(
         Collectors.toMap(LanguageEnrollmentActivityStats::languageEnrollmentId,

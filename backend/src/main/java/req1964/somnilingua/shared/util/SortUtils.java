@@ -9,7 +9,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.domain.Sort.Order;
 import org.springframework.util.StringUtils;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import req1964.somnilingua.shared.dto.SortFieldMapping;
+import req1964.somnilingua.shared.exception.BadRequestException;
 
 public class SortUtils {
 
@@ -55,7 +57,7 @@ public class SortUtils {
     return sort -> {
       String path = entityPathByRequestProperty.get(sort.getProperty());
       if (path == null) {
-        throw new IllegalArgumentException("Unsupported sort property: " + sort.getProperty());
+        throw new BadRequestException("Unsupported sort property: " + sort.getProperty());
       }
       return new Sort.Order(sort.getDirection(), path);
     };

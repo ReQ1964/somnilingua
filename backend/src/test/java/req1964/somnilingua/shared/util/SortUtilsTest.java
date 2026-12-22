@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import req1964.somnilingua.shared.dto.SortFieldMapping;
+import req1964.somnilingua.shared.exception.BadRequestException;
 
 public class SortUtilsTest {
 
@@ -28,7 +29,7 @@ public class SortUtilsTest {
     String sort = "notAllowed,asc";
 
     assertThatThrownBy(() -> SortUtils.parseSort(sort, TestSortFieldMapping.class)).isInstanceOf(
-        IllegalArgumentException.class);
+        BadRequestException.class);
   }
 
 

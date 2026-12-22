@@ -1,6 +1,6 @@
 package req1964.somnilingua.enrollment.repository;
 
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -24,7 +24,7 @@ public interface EnrollmentRepository extends JpaRepository<LanguageEnrollment, 
       SELECT new req1964.somnilingua.enrollment.dto.LanguageEnrollmentActivityStats(
           a.languageEnrollment.id,
           COALESCE(SUM(CASE
-              WHEN CAST(a.createdAt AS date) = :today
+              WHEN a.createdAt >= :startOfDay AND a.createdAt < :endOfDay
               THEN a.minutes ELSE 0
           END), 0L),
           COALESCE(SUM(a.minutes), 0L)
@@ -34,5 +34,5 @@ public interface EnrollmentRepository extends JpaRepository<LanguageEnrollment, 
           GROUP BY a.languageEnrollment.id
       """)
   List<LanguageEnrollmentActivityStats> findActivityStatsByLanguageEnrollmentIds(List<Long> ids,
-      LocalDate today);
+      Instant startOfDay, Instant endOfDay);
 }
