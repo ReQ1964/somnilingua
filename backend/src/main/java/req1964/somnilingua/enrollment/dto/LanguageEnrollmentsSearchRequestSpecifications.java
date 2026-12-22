@@ -7,7 +7,6 @@ import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.JPQLSubQuery;
-import jakarta.persistence.criteria.Predicate;
 import java.time.Instant;
 import java.util.List;
 import req1964.somnilingua.activity.domain.QActivity;
@@ -77,7 +76,7 @@ public class LanguageEnrollmentsSearchRequestSpecifications {
             activity.createdAt.goe(startOfDay),
             activity.createdAt.lt(endOfDay));
 
-    BooleanExpression reached = totalMinutes.goe(languageEnrollment.dailyGoalMinutes.sumLong());
+    BooleanExpression reached = totalMinutes.goe(languageEnrollment.dailyGoalMinutes.longValue());
 
     return value ? reached : reached.not();
   }

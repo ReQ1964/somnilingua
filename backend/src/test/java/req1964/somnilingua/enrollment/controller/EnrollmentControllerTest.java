@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import req1964.somnilingua.cefr.dto.CefrProgressResponse;
 import req1964.somnilingua.enrollment.dto.ActivityStatsResponse;
 import req1964.somnilingua.enrollment.dto.CreateEnrollmentRequest;
@@ -147,7 +148,8 @@ class EnrollmentControllerTest {
         new PageResponse.Meta(0, 10, 1, 1)
     );
 
-    when(enrollmentService.getPaginatedLanguageEnrollments(any(LanguageEnrollmentsSearchRequest.class)))
+    when(enrollmentService.getPaginatedLanguageEnrollments(
+        any(LanguageEnrollmentsSearchRequest.class)))
         .thenReturn(response);
 
     mockMvc.perform(get("/api/enrollments")
