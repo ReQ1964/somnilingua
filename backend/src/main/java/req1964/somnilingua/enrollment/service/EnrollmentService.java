@@ -117,7 +117,7 @@ public class EnrollmentService {
         .map(languageEnrollment -> {
           ActivityStatsResponse activityStats = statsByLanguageEnrollmentId.getOrDefault(
               languageEnrollment.getId(), new ActivityStatsResponse(0, 0));
-          CefrProgressResponse cefrCalculation = cefrService.calculateCefrLevel(
+          CefrProgressResponse cefrCalculation = CefrService.calculateCefrLevel(
               activityStats.totalMinutes(), cefrLevels);
 
           return LanguageEnrollmentMapper.toResponse(languageEnrollment, activityStats,
