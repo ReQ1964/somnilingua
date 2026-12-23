@@ -11,6 +11,7 @@ import req1964.somnilingua.cefr.dto.CefrProgressResponse;
 import req1964.somnilingua.cefr.dto.CefrResponse;
 import req1964.somnilingua.cefr.mapper.CefrMapper;
 import req1964.somnilingua.cefr.repository.CefrRepository;
+import req1964.somnilingua.shared.dto.DictionaryItem;
 
 @Transactional
 @Service
@@ -24,7 +25,13 @@ public class CefrService {
         .toList();
   }
 
-  public CefrProgressResponse calculateCefrLevel(long totalMinutes, List<CefrLevel> cefrLevels) {
+  public List<DictionaryItem> getAllCefrsDict() {
+    return cefrRepository.findAllByOrderBySortOrderAsc().stream().map(CefrMapper::toDictionaryItem)
+        .toList();
+  }
+
+  public static CefrProgressResponse calculateCefrLevel(long totalMinutes,
+      List<CefrLevel> cefrLevels) {
     CefrLevel currentLevel = cefrLevels.stream()
         .filter(level -> level.getMinutes() <= totalMinutes)
         .max(Comparator.comparingInt(CefrLevel::getMinutes))

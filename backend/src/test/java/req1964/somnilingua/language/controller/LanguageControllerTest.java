@@ -11,12 +11,14 @@ import req1964.somnilingua.language.service.LanguageService;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 @WebMvcTest(LanguageController.class)
 class LanguageControllerTest {
+
   @Autowired
   MockMvc mockMvc;
 
@@ -26,9 +28,10 @@ class LanguageControllerTest {
   @Test
   void getLanguages_returnsLanguages() throws Exception {
     //given
-    List<LanguageResponse> languages = List.of(LanguageResponse.builder().id(1L).name("Polish").code("PL").build());
+    List<LanguageResponse> languages = List.of(
+        LanguageResponse.builder().id(1L).name("Polish").code("PL").build());
     //when
-    when(languageService.getLanguages()).thenReturn(languages);
+    when(languageService.getLanguages(any())).thenReturn(languages);
 
     //then
     mockMvc.perform(get("/api/languages").contentType(MediaType.APPLICATION_JSON))

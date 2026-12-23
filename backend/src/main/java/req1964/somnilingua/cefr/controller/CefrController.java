@@ -11,6 +11,7 @@ import req1964.somnilingua.cefr.dto.CefrResponse;
 import req1964.somnilingua.cefr.service.CefrService;
 
 import java.util.List;
+import req1964.somnilingua.shared.dto.DictionaryItem;
 
 @RestController
 @RequestMapping("/api/cefrs")
@@ -27,5 +28,14 @@ public class CefrController {
   )
   public ResponseEntity<List<CefrResponse>> getAllCefrs() {
     return ResponseEntity.ok(cefrService.getAllCefrs());
+  }
+
+  @GetMapping("/dict")
+  @Operation(
+      summary = "Get all CEFR levels as dict",
+      description = "Returns a list of all CEFR entries available in the system as dict entries"
+  )
+  public ResponseEntity<List<DictionaryItem>> getAllCefrsDict() {
+    return ResponseEntity.ok(cefrService.getAllCefrsDict());
   }
 }

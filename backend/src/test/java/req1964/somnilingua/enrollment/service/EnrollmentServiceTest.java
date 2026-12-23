@@ -11,7 +11,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDate;
+import com.querydsl.core.BooleanBuilder;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,6 +35,7 @@ import req1964.somnilingua.enrollment.domain.LanguageEnrollment;
 import req1964.somnilingua.enrollment.dto.CreateEnrollmentRequest;
 import req1964.somnilingua.enrollment.dto.LanguageEnrollmentActivityStats;
 import req1964.somnilingua.enrollment.dto.LanguageEnrollmentResponse;
+import req1964.somnilingua.enrollment.dto.LanguageEnrollmentsSearchRequest;
 import req1964.somnilingua.enrollment.repository.EnrollmentRepository;
 import req1964.somnilingua.language.domain.Language;
 import req1964.somnilingua.language.repository.LanguageRepository;
@@ -52,6 +54,15 @@ class EnrollmentServiceTest {
   private static final int STARTER_MINUTES = 30;
   private static final int DAILY_GOAL_MINUTES = 10;
   private static final Pageable PAGEABLE = PageRequest.of(0, 10);
+  private static final List<CefrLevel> LEVELS = List.of(
+      new CefrLevel(null, "A0", 0, 0, "level.a0", 0),
+      new CefrLevel(null, "A1", 3000, 500, "level.a1", 1),
+      new CefrLevel(null, "A2", 9000, 1200, "level.a2", 2),
+      new CefrLevel(null, "B1", 24000, 2500, "level.b1", 3),
+      new CefrLevel(null, "B2", 54000, 5000, "level.b2", 4),
+      new CefrLevel(null, "C1", 108000, 10000, "level.c1", 5),
+      new CefrLevel(null, "C2", 180000, 16000, "level.c2", 6)
+  );
 
   @Mock
   private EnrollmentRepository enrollmentRepository;
@@ -216,31 +227,21 @@ class EnrollmentServiceTest {
     List<LanguageEnrollmentActivityStats> stats = List.of(
         new LanguageEnrollmentActivityStats(ENROLLMENT_ID, 10L, 100L));
 
-    List<CefrLevel> levels = List.of();
-    CefrProgressResponse progress = CefrProgressResponse.builder()
-        .currentLevel("A0")
-        .nextLevel("A1")
-        .minutesUntilNextLevel(2900L)
-        .progressPercent(3)
-        .build();
-
     Page<LanguageEnrollment> page = new PageImpl<>(List.of(enrollment), PAGEABLE, 1);
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAllByUser(user, PAGEABLE))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
-        eq(List.of(ENROLLMENT_ID)), any(LocalDate.class)))
+        eq(List.of(ENROLLMENT_ID)), any(Instant.class), any(Instant.class)))
         .thenReturn(stats);
-    when(cefrRepository.findAll())
-        .thenReturn(levels);
-    when(cefrService.calculateCefrLevel(100L, levels))
-        .thenReturn(progress);
+    when(cefrRepository.findAllByOrderBySortOrderAsc())
+        .thenReturn(LEVELS);
 
     //when
     PageResponse<LanguageEnrollmentResponse> result =
-        enrollmentService.getPaginatedLanguageEnrollments(PAGEABLE);
+        enrollmentService.getPaginatedLanguageEnrollments(createSearchRequest());
 
     //then
     assertThat(result).isNotNull();
@@ -255,11 +256,10 @@ class EnrollmentServiceTest {
     assertThat(response.getCefrProgress().getNextLevel()).isEqualTo("A1");
     assertThat(response.getCefrProgress().getProgressPercent()).isEqualTo(3L);
 
-    verify(enrollmentRepository).findAllByUser(user, PAGEABLE);
+    verify(enrollmentRepository).findAll(any(BooleanBuilder.class), eq(PAGEABLE));
     verify(enrollmentRepository)
         .findActivityStatsByLanguageEnrollmentIds(
-            eq(List.of(ENROLLMENT_ID)), any(LocalDate.class));
-    verify(cefrService).calculateCefrLevel(100L, levels);
+            eq(List.of(ENROLLMENT_ID)), any(Instant.class), any(Instant.class));
 
   }
 
@@ -273,39 +273,21 @@ class EnrollmentServiceTest {
         new LanguageEnrollmentActivityStats(ENROLLMENT_ID, 10L, 100L),
         new LanguageEnrollmentActivityStats(2L, 20L, 500L));
 
-    List<CefrLevel> levels = List.of();
-    CefrProgressResponse progress = CefrProgressResponse.builder()
-        .currentLevel("A0")
-        .nextLevel("A1")
-        .minutesUntilNextLevel(2900L)
-        .progressPercent(3)
-        .build();
-    CefrProgressResponse progress2 = CefrProgressResponse.builder()
-        .currentLevel("A1")
-        .nextLevel("A2")
-        .minutesUntilNextLevel(4000L)
-        .progressPercent(50)
-        .build();
-
     Page<LanguageEnrollment> page = new PageImpl<>(List.of(enrollment, enrollment2), PAGEABLE, 1);
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAllByUser(user, PAGEABLE))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
-        eq(List.of(ENROLLMENT_ID, 2L)), any(LocalDate.class)))
+        eq(List.of(ENROLLMENT_ID, 2L)), any(Instant.class), any(Instant.class)))
         .thenReturn(stats);
-    when(cefrRepository.findAll())
-        .thenReturn(levels);
-    when(cefrService.calculateCefrLevel(100L, levels))
-        .thenReturn(progress);
-    when(cefrService.calculateCefrLevel(500L, levels))
-        .thenReturn(progress2);
+    when(cefrRepository.findAllByOrderBySortOrderAsc())
+        .thenReturn(LEVELS);
 
     //when
     PageResponse<LanguageEnrollmentResponse> result =
-        enrollmentService.getPaginatedLanguageEnrollments(PAGEABLE);
+        enrollmentService.getPaginatedLanguageEnrollments(createSearchRequest());
 
     //then
     assertThat(result).isNotNull();
@@ -326,16 +308,14 @@ class EnrollmentServiceTest {
     assertThat(response2.getLanguage().getCode()).isEqualTo("en");
     assertThat(response2.getActivityStats().totalMinutes()).isEqualTo(500L);
     assertThat(response2.getActivityStats().todayMinutes()).isEqualTo(20L);
-    assertThat(response2.getCefrProgress().getCurrentLevel()).isEqualTo("A1");
-    assertThat(response2.getCefrProgress().getNextLevel()).isEqualTo("A2");
-    assertThat(response2.getCefrProgress().getProgressPercent()).isEqualTo(50L);
+    assertThat(response2.getCefrProgress().getCurrentLevel()).isEqualTo("A0");
+    assertThat(response2.getCefrProgress().getNextLevel()).isEqualTo("A1");
+    assertThat(response2.getCefrProgress().getProgressPercent()).isEqualTo(16L);
 
-    verify(enrollmentRepository).findAllByUser(user, PAGEABLE);
-    verify(cefrService).calculateCefrLevel(100L, levels);
-    verify(cefrService).calculateCefrLevel(500L, levels);
+    verify(enrollmentRepository).findAll(any(BooleanBuilder.class), eq(PAGEABLE));
     verify(enrollmentRepository)
         .findActivityStatsByLanguageEnrollmentIds(
-            eq(List.of(ENROLLMENT_ID, 2L)), any(LocalDate.class));
+            eq(List.of(ENROLLMENT_ID, 2L)), any(Instant.class), any(Instant.class));
   }
 
 
@@ -353,19 +333,21 @@ class EnrollmentServiceTest {
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAllByUser(user, PAGEABLE))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
-        eq(List.of(ENROLLMENT_ID, 2L)), any(LocalDate.class)))
+        eq(List.of(ENROLLMENT_ID, 2L)), any(Instant.class), any(Instant.class)))
         .thenReturn(stats);
+    when(cefrRepository.findAllByOrderBySortOrderAsc())
+        .thenReturn(LEVELS);
 
     //when
-    enrollmentService.getPaginatedLanguageEnrollments(PAGEABLE);
+    enrollmentService.getPaginatedLanguageEnrollments(createSearchRequest());
 
     //then
     verify(enrollmentRepository, times(1))
         .findActivityStatsByLanguageEnrollmentIds(
-            eq(List.of(ENROLLMENT_ID, 2L)), any(LocalDate.class));
+            eq(List.of(ENROLLMENT_ID, 2L)), any(Instant.class), any(Instant.class));
   }
 
   @Test
@@ -375,19 +357,19 @@ class EnrollmentServiceTest {
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAllByUser(user, PAGEABLE))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
 
     //when
     PageResponse<LanguageEnrollmentResponse> result =
-        enrollmentService.getPaginatedLanguageEnrollments(PAGEABLE);
+        enrollmentService.getPaginatedLanguageEnrollments(createSearchRequest());
 
     //then
     assertThat(result.getData()).isEmpty();
     assertThat(result.getMeta().getTotalElements()).isEqualTo(0);
     verify(enrollmentRepository, never())
-        .findActivityStatsByLanguageEnrollmentIds(any(), any(LocalDate.class));
-    verify(cefrRepository, never()).findAll();
+        .findActivityStatsByLanguageEnrollmentIds(any(), any(Instant.class), any(Instant.class));
+    verify(cefrRepository).findAllByOrderBySortOrderAsc();
     verifyNoInteractions(cefrService);
 
   }
@@ -401,35 +383,31 @@ class EnrollmentServiceTest {
 
     Page<LanguageEnrollment> page = new PageImpl<>(List.of(enrollment), PAGEABLE, 1);
 
-    List<CefrLevel> levels = List.of();
     CefrProgressResponse progress = CefrProgressResponse.builder()
         .currentLevel("A0")
         .nextLevel("A1")
-        .minutesUntilNextLevel(2900L)
+        .minutesUntilNextLevel(3000L)
         .progressPercent(0)
         .build();
 
     when(userRepository.findById(USER_ID))
         .thenReturn(Optional.of(user));
-    when(enrollmentRepository.findAllByUser(user, PAGEABLE))
+    when(enrollmentRepository.findAll(any(BooleanBuilder.class), eq(PAGEABLE)))
         .thenReturn(page);
     when(enrollmentRepository.findActivityStatsByLanguageEnrollmentIds(
-        eq(List.of(ENROLLMENT_ID)), any(LocalDate.class)))
+        eq(List.of(ENROLLMENT_ID)), any(Instant.class), any(Instant.class)))
         .thenReturn(stats);
-    when(cefrRepository.findAll()).thenReturn(levels);
-    when(cefrService.calculateCefrLevel(0L, levels))
-        .thenReturn(progress);
+    when(cefrRepository.findAllByOrderBySortOrderAsc()).thenReturn(LEVELS);
 
     //when
     PageResponse<LanguageEnrollmentResponse> response = enrollmentService.getPaginatedLanguageEnrollments(
-        PAGEABLE);
+        createSearchRequest());
 
     //then
     assertThat(response).isNotNull();
     LanguageEnrollmentResponse result = response.getData().getFirst();
     assertThat(result.getActivityStats().todayMinutes()).isEqualTo(0);
     assertThat(result.getActivityStats().totalMinutes()).isEqualTo(0);
-    verify(cefrService).calculateCefrLevel(0L, levels);
     assertThat(result.getCefrProgress()).isEqualTo(progress);
 
   }
@@ -442,7 +420,8 @@ class EnrollmentServiceTest {
 
     //then
     assertThatThrownBy(
-        () -> enrollmentService.getPaginatedLanguageEnrollments(PAGEABLE)).isInstanceOf(
+        () -> enrollmentService.getPaginatedLanguageEnrollments(
+            createSearchRequest())).isInstanceOf(
         ResourceNotFoundException.class);
     verifyNoInteractions(enrollmentRepository, cefrRepository, cefrService);
   }
@@ -477,6 +456,13 @@ class EnrollmentServiceTest {
 
   private CreateEnrollmentRequest createValidRequest() {
     return new CreateEnrollmentRequest(LANGUAGE_ID, STARTER_MINUTES, DAILY_GOAL_MINUTES);
+  }
+
+  private LanguageEnrollmentsSearchRequest createSearchRequest() {
+    LanguageEnrollmentsSearchRequest request = new LanguageEnrollmentsSearchRequest();
+    request.setPage(0);
+    request.setSize(10);
+    return request;
   }
 
 }
