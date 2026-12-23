@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +17,7 @@ import req1964.somnilingua.enrollment.dto.LanguageEnrollmentResponse;
 import req1964.somnilingua.enrollment.dto.LanguageEnrollmentsSearchRequest;
 import req1964.somnilingua.enrollment.service.EnrollmentService;
 import req1964.somnilingua.language.dto.LanguageResponse;
+import req1964.somnilingua.shared.dto.DictionaryItem;
 import req1964.somnilingua.shared.dto.PageResponse;
 
 @RestController
@@ -48,10 +48,19 @@ public class EnrollmentController {
       summary = "Get paginated list of user's enrollments",
       description = "Returns a paginated and filtered list of languages for a user."
   )
-  @GetMapping()
+  @GetMapping("")
   public PageResponse<LanguageEnrollmentResponse> getPaginatedLanguageEnrollments(
       @Valid LanguageEnrollmentsSearchRequest request) {
     return enrollmentService.getPaginatedLanguageEnrollments(request);
+  }
+
+  @Operation(
+      summary = "Get a list of languages available to choose by user",
+      description = "Returns dict of available languages for a user."
+  )
+  @GetMapping("/dict")
+  public List<DictionaryItem> getDictLanguageEnrollments() {
+    return enrollmentService.getAllLanguageEnrollmentsDict();
   }
 
   @Operation(
@@ -60,6 +69,6 @@ public class EnrollmentController {
   )
   @GetMapping("/all")
   public List<LanguageResponse> getLanguageEnrollmentsByUser() {
-    return enrollmentService.getAllLanguageEnrollemnts();
+    return enrollmentService.getAllLanguageEnrollments();
   }
 }

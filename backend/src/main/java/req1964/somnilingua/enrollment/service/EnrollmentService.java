@@ -26,6 +26,7 @@ import req1964.somnilingua.enrollment.repository.EnrollmentRepository;
 import req1964.somnilingua.language.domain.Language;
 import req1964.somnilingua.language.dto.LanguageResponse;
 import req1964.somnilingua.language.repository.LanguageRepository;
+import req1964.somnilingua.shared.dto.DictionaryItem;
 import req1964.somnilingua.shared.dto.PageResponse;
 import req1964.somnilingua.shared.exception.ConflictException;
 import req1964.somnilingua.shared.exception.ResourceNotFoundException;
@@ -69,13 +70,23 @@ public class EnrollmentService {
     enrollmentRepository.save(languageEnrollment);
   }
 
-  public List<LanguageResponse> getAllLanguageEnrollemnts() {
+  public List<LanguageResponse> getAllLanguageEnrollments() {
     User user = userRepository.findById(DEV_USER_ID)
         .orElseThrow(() -> new ResourceNotFoundException("User", DEV_USER_ID));
 
     return enrollmentRepository.findAllByUser(user)
         .stream()
         .map(LanguageEnrollmentMapper::toLanguageResponse)
+        .collect(Collectors.toList());
+  }
+
+  public List<DictionaryItem> getAllLanguageEnrollmentsDict() {
+    User user = userRepository.findById(DEV_USER_ID)
+        .orElseThrow(() -> new ResourceNotFoundException("User", DEV_USER_ID));
+
+    return enrollmentRepository.findAllByUser(user)
+        .stream()
+        .map(LanguageEnrollmentMapper::toDictionaryItem)
         .collect(Collectors.toList());
   }
 

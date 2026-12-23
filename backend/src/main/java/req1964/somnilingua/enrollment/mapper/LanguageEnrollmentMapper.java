@@ -6,6 +6,7 @@ import req1964.somnilingua.enrollment.dto.ActivityStatsResponse;
 import req1964.somnilingua.enrollment.dto.LanguageEnrollmentResponse;
 import req1964.somnilingua.language.dto.LanguageResponse;
 import req1964.somnilingua.language.mapper.LanguageMapper;
+import req1964.somnilingua.shared.dto.DictionaryItem;
 
 public final class LanguageEnrollmentMapper {
 
@@ -29,6 +30,12 @@ public final class LanguageEnrollmentMapper {
         .code(languageEnrollment.getLanguage().getCode())
         .name(languageEnrollment.getLanguage().getName())
         .build();
+  }
+
+  public static DictionaryItem toDictionaryItem(LanguageEnrollment languageEnrollment) {
+    return new DictionaryItem(languageEnrollment.getLanguage().getId(),
+        languageEnrollment.getLanguage().getName(),
+        String.valueOf(languageEnrollment.getLanguage().getId()));
   }
 
 }

@@ -11,6 +11,7 @@ import req1964.somnilingua.cefr.dto.CefrProgressResponse;
 import req1964.somnilingua.cefr.dto.CefrResponse;
 import req1964.somnilingua.cefr.mapper.CefrMapper;
 import req1964.somnilingua.cefr.repository.CefrRepository;
+import req1964.somnilingua.shared.dto.DictionaryItem;
 
 @Transactional
 @Service
@@ -21,6 +22,11 @@ public class CefrService {
 
   public List<CefrResponse> getAllCefrs() {
     return cefrRepository.findAllByOrderBySortOrderAsc().stream().map(CefrMapper::toResponse)
+        .toList();
+  }
+
+  public List<DictionaryItem> getAllCefrsDict() {
+    return cefrRepository.findAllByOrderBySortOrderAsc().stream().map(CefrMapper::toDictionaryItem)
         .toList();
   }
 
