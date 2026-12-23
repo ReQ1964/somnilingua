@@ -39,7 +39,7 @@ export default function Paginator({
     };
 
   return (
-    <div className="mb-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+    <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-end">
       {totalPages > 1 ? (
         <Pagination className="mx-0 w-auto">
           <PaginationContent>

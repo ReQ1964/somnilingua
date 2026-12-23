@@ -1,4 +1,4 @@
-import type { Pageable } from '@/api/api.ts';
+import type { LanguageEnrollmentsSearchRequest } from '@/api/api.ts';
 import type { PageState } from '@/shared/hooks/use-page-state.ts';
 import { useMemo } from 'react';
 
@@ -17,11 +17,11 @@ type QueryFilters = Record<string, QueryParamValue>;
 type UseQueryParamsOptions<TFilters extends QueryFilters> = {
   pagination: PageState;
   filters?: TFilters;
-  sort?: Pageable['sort'];
+  sort?: LanguageEnrollmentsSearchRequest['sort'];
 };
 
 type QueryParams<TFilters extends QueryFilters> = TFilters & {
-  pageable: Pageable;
+  pageable: Pick<LanguageEnrollmentsSearchRequest, 'page' | 'size' | 'sort'>;
 };
 
 export function useQueryParams<TFilters extends QueryFilters = QueryFilters>({

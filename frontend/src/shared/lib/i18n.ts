@@ -16,6 +16,25 @@ const en = {
       language: 'Language',
     },
 
+    filters: {
+      add: 'Add filter',
+      apply: 'Apply',
+      clear: 'Clear filters',
+      remove: 'Remove filter',
+      select: 'Select…',
+      valuePlaceholder: 'Value',
+      searchLanguages: 'Search languages…',
+      noResults: 'No results',
+      yes: 'Yes',
+      no: 'No',
+      operators: {
+        is: 'is',
+        isAnyOf: 'is any of',
+        STARTS_WITH: 'starts with',
+        LIKE: 'like',
+      },
+    },
+
     common: {
       add: 'Add',
       cancel: 'Cancel',
@@ -86,6 +105,32 @@ const en = {
       emptyDesc: 'Start tracking your first language to see your progress.',
       addFirst: 'Add your first language',
       addLanguage: 'Add language',
+      filters: {
+        add: 'Add filter',
+        clear: 'Clear filters',
+        remove: 'Remove filter',
+        select: 'Select…',
+        valuePlaceholder: 'Value',
+        searchLanguages: 'Search languages…',
+        noResults: 'No results',
+        empty: 'No languages match these filters',
+        emptyDesc: 'Try changing or clearing the filters.',
+        yes: 'Yes',
+        no: 'No',
+        fields: {
+          name: 'Name',
+          languageIds: 'Language',
+          currentLevels: 'Current level',
+          goalDoneToday: 'Goal done today',
+          hasActivityToday: 'Activity today',
+        },
+        operators: {
+          STARTS_WITH: 'starts with',
+          LIKE: 'like',
+          is: 'is',
+          isAnyOf: 'is any of',
+        },
+      },
     },
 
     history: {
@@ -216,6 +261,25 @@ const es = {
       language: 'Idioma',
     },
 
+    filters: {
+      add: 'Añadir filtro',
+      apply: 'Aplicar',
+      clear: 'Limpiar filtros',
+      remove: 'Quitar filtro',
+      select: 'Seleccionar…',
+      valuePlaceholder: 'Valor',
+      searchLanguages: 'Buscar idiomas…',
+      noResults: 'Sin resultados',
+      yes: 'Sí',
+      no: 'No',
+      operators: {
+        is: 'es',
+        isAnyOf: 'es alguno de',
+        STARTS_WITH: 'empieza por',
+        LIKE: 'like',
+      },
+    },
+
     common: {
       add: 'Añadir',
       cancel: 'Cancelar',
@@ -250,6 +314,40 @@ const es = {
         conflict: 'Esta acción entra en conflicto con datos existentes.',
         notFound: 'No se encontró el recurso solicitado.',
         validation: 'Comprueba los datos e inténtalo de nuevo.',
+      },
+    },
+
+    dashboard: {
+      title: 'Mis idiomas',
+      empty: 'Aún no hay idiomas',
+      emptyDesc: 'Empieza a seguir tu primer idioma para ver tu progreso.',
+      addFirst: 'Añade tu primer idioma',
+      addLanguage: 'Añadir idioma',
+      filters: {
+        add: 'Añadir filtro',
+        clear: 'Limpiar filtros',
+        remove: 'Quitar filtro',
+        select: 'Seleccionar…',
+        valuePlaceholder: 'Valor',
+        searchLanguages: 'Buscar idiomas…',
+        noResults: 'Sin resultados',
+        empty: 'Ningún idioma coincide con estos filtros',
+        emptyDesc: 'Prueba a cambiar o limpiar los filtros.',
+        yes: 'Sí',
+        no: 'No',
+        fields: {
+          name: 'Nombre',
+          languageIds: 'Idioma',
+          currentLevels: 'Nivel actual',
+          goalDoneToday: 'Meta cumplida hoy',
+          hasActivityToday: 'Actividad hoy',
+        },
+        operators: {
+          STARTS_WITH: 'empieza por',
+          LIKE: 'like',
+          is: 'es',
+          isAnyOf: 'es alguno de',
+        },
       },
     },
 
@@ -345,6 +443,25 @@ const de = {
       language: 'Sprache',
     },
 
+    filters: {
+      add: 'Filter hinzufügen',
+      apply: 'Anwenden',
+      clear: 'Filter löschen',
+      remove: 'Filter entfernen',
+      select: 'Auswählen…',
+      valuePlaceholder: 'Wert',
+      searchLanguages: 'Sprachen suchen…',
+      noResults: 'Keine Ergebnisse',
+      yes: 'Ja',
+      no: 'Nein',
+      operators: {
+        is: 'ist',
+        isAnyOf: 'ist eines von',
+        STARTS_WITH: 'beginnt mit',
+        LIKE: 'like',
+      },
+    },
+
     common: {
       add: 'Hinzufügen',
       cancel: 'Abbrechen',
@@ -379,6 +496,40 @@ const de = {
         conflict: 'Diese Aktion steht im Konflikt mit vorhandenen Daten.',
         notFound: 'Die angeforderte Ressource wurde nicht gefunden.',
         validation: 'Bitte überprüfe deine Eingabe und versuche es erneut.',
+      },
+    },
+
+    dashboard: {
+      title: 'Meine Sprachen',
+      empty: 'Noch keine Sprachen',
+      emptyDesc: 'Beginne mit deiner ersten Sprache, um deinen Fortschritt zu sehen.',
+      addFirst: 'Erste Sprache hinzufügen',
+      addLanguage: 'Sprache hinzufügen',
+      filters: {
+        add: 'Filter hinzufügen',
+        clear: 'Filter löschen',
+        remove: 'Filter entfernen',
+        select: 'Auswählen…',
+        valuePlaceholder: 'Wert',
+        searchLanguages: 'Sprachen suchen…',
+        noResults: 'Keine Ergebnisse',
+        empty: 'Keine Sprachen entsprechen diesen Filtern',
+        emptyDesc: 'Ändere oder lösche die Filter.',
+        yes: 'Ja',
+        no: 'Nein',
+        fields: {
+          name: 'Name',
+          languageIds: 'Sprache',
+          currentLevels: 'Aktuelles Niveau',
+          goalDoneToday: 'Tagesziel erreicht',
+          hasActivityToday: 'Aktivität heute',
+        },
+        operators: {
+          STARTS_WITH: 'beginnt mit',
+          LIKE: 'like',
+          is: 'ist',
+          isAnyOf: 'ist eines von',
+        },
       },
     },
 

@@ -22,9 +22,11 @@ import DailyGoalInput from '@/pages/index/_components/add-language-dialog/daily-
 import BottomActions from '@/pages/index/_components/add-language-dialog/bottom-actions.tsx';
 import { getApiErrorMessage } from '@/shared/utils/api-error.ts';
 import {
+  CEFR_LIST,
   CREATE_ENROLLMENT,
   ENROLLMENTS_LIST,
   LANGUAGES_LIST,
+  USER_LANGUAGES_LIST,
 } from '@/shared/constants/queryKeys.ts';
 
 interface AddLanguageDialogValues {
@@ -71,7 +73,7 @@ export default function AddLanguageDialog({
     refetch: refetchLevels,
   } = useQuery({
     queryFn: cefrApi.getAllCefrs,
-    queryKey: ['cefrApi.getAllCefrs'],
+    queryKey: [CEFR_LIST],
     select: (data) => data.data,
     enabled: open,
   });
@@ -116,6 +118,9 @@ export default function AddLanguageDialog({
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: [ENROLLMENTS_LIST],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: [USER_LANGUAGES_LIST],
       });
       toast.success(t('addLang.success'));
       reset();

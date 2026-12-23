@@ -19,11 +19,11 @@ paths:
       description: Returns a paginated and filtered list of languages for a user.
       operationId: getPaginatedLanguageEnrollments
       parameters:
-      - name: pageable
+      - name: request
         in: query
         required: true
         schema:
-          $ref: "#/components/schemas/Pageable"
+          $ref: "#/components/schemas/LanguageEnrollmentsSearchRequest"
       responses:
         "200":
           description: OK
@@ -75,6 +75,22 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/LanguageResponse"
+  /api/enrollments/dict:
+    get:
+      tags:
+      - enrollment-controller
+      summary: Get a list of languages available to choose by user
+      description: Returns dict of available languages for a user.
+      operationId: getDictLanguageEnrollments
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DictionaryItem"
   /api/enrollments/all:
     get:
       tags:
@@ -107,6 +123,23 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CefrResponse"
+  /api/cefrs/dict:
+    get:
+      tags:
+      - CEFR Controller
+      summary: Get all CEFR levels as dict
+      description: Returns a list of all CEFR entries available in the system as dict
+        entries
+      operationId: getAllCefrsDict
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DictionaryItem"
 components:
   schemas:
     CreateEnrollmentRequest:
@@ -148,9 +181,48 @@ components:
       - code
       - id
       - name
-    Pageable:
+    DynamicFilterValue:
       type: object
       properties:
+        value:
+          type: string
+        kind:
+          type: string
+          enum:
+          - STARTS_WITH
+          - LIKE
+      required:
+      - kind
+      - value
+    LanguageEnrollmentsSearchCriteria:
+      type: object
+      properties:
+        name:
+          $ref: "#/components/schemas/DynamicFilterValue"
+        languageIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+        currentLevels:
+          type: array
+          items:
+            type: string
+        goalDoneToday:
+          type: boolean
+        hasActivityToday:
+          type: boolean
+        minProgressPercent:
+          type: integer
+          format: int32
+        maxProgressPercent:
+          type: integer
+          format: int32
+    LanguageEnrollmentsSearchRequest:
+      type: object
+      properties:
+        criteria:
+          $ref: "#/components/schemas/LanguageEnrollmentsSearchCriteria"
         page:
           type: integer
           format: int32
@@ -160,9 +232,10 @@ components:
           format: int32
           minimum: 1
         sort:
-          type: array
-          items:
-            type: string
+          type: string
+      required:
+      - page
+      - size
     ActivityStatsResponse:
       type: object
       properties:
@@ -245,6 +318,21 @@ components:
       required:
       - data
       - meta
+    DictionaryItem:
+      type: object
+      description: Element słownikowy
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        value:
+          type: string
+      required:
+      - id
+      - name
+      - value
     CefrResponse:
       type: object
       properties:
