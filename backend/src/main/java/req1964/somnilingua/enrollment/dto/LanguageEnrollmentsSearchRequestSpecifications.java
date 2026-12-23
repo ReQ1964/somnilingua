@@ -34,6 +34,10 @@ public class LanguageEnrollmentsSearchRequestSpecifications {
       b.and(hasReachedGoalToday(criteria.getGoalDoneToday(), qLanguageEnrollment,
           DateUtils.atStartOfDay(), DateUtils.atEndOfDay()));
       b.and(currentLevelsIn(criteria.getCurrentLevels(), cefrLevels, qLanguageEnrollment));
+      b.and(minProgressPercentage(criteria.getMinProgressPercent(), cefrLevels,
+          qLanguageEnrollment));
+      b.and(maxProgressPercentage(criteria.getMaxProgressPercent(), cefrLevels,
+          qLanguageEnrollment));
     }
 
     return b;
@@ -80,6 +84,92 @@ public class LanguageEnrollmentsSearchRequestSpecifications {
     BooleanExpression reached = totalMinutes.goe(languageEnrollment.dailyGoalMinutes.longValue());
 
     return value ? reached : reached.not();
+  }
+
+  private static BooleanBuilder minProgressPercentage(
+      Integer minProgressPercent,
+      List<CefrLevel> cefrLevels,
+      QLanguageEnrollment languageEnrollment
+  ) {
+    if (minProgressPercent == null) {
+      return null;
+    }
+
+    QActivity activity = new QActivity("activityProgressPercentage");
+
+    JPQLSubQuery<Long> totalMinutes = JPAExpressions
+        .select(activity.minutes.sumLong().coalesce(0L))
+        .from(activity)
+        .where(activity.languageEnrollment.eq(languageEnrollment));
+
+    BooleanBuilder ranges = new BooleanBuilder();
+
+    for (int i = 0; cefrLevels.size() > i; i++) {
+      CefrLevel level = cefrLevels.get(i);
+      boolean isLast = i == cefrLevels.size() - 1;
+
+      if (isLast) {
+        if (minProgressPercent <= 100) {
+          ranges.or(totalMinutes.goe((long) level.getMinutes()));
+        }
+        continue;
+      }
+
+      CefrLevel next = cefrLevels.get(i + 1);
+      long start = level.getMinutes();
+      long range = next.getMinutes() - start;
+      long completedNeeded = (minProgressPercent * range + 99) / 100;
+      long from = start + completedNeeded;
+      long to = next.getMinutes() - 1L;
+
+      if (from <= to) {
+        ranges.or(totalMinutes.goe(from).and(totalMinutes.loe(to)));
+      }
+
+    }
+    return ranges.hasValue() ? ranges : new BooleanBuilder(Expressions.FALSE);
+  }
+
+  private static BooleanBuilder maxProgressPercentage(
+      Integer maxProgressPercent,
+      List<CefrLevel> cefrLevels,
+      QLanguageEnrollment languageEnrollment
+  ) {
+    if (maxProgressPercent == null) {
+      return null;
+    }
+
+    QActivity activity = new QActivity("activityMaxProgressPercentage");
+
+    JPQLSubQuery<Long> totalMinutes = JPAExpressions
+        .select(activity.minutes.sumLong().coalesce(0L))
+        .from(activity)
+        .where(activity.languageEnrollment.eq(languageEnrollment));
+
+    BooleanBuilder ranges = new BooleanBuilder();
+
+    for (int i = 0; cefrLevels.size() > i; i++) {
+      CefrLevel level = cefrLevels.get(i);
+      boolean isLast = i == cefrLevels.size() - 1;
+
+      if (isLast) {
+        if (maxProgressPercent >= 100) {
+          ranges.or(totalMinutes.goe((long) level.getMinutes()));
+        }
+        continue;
+      }
+
+      CefrLevel next = cefrLevels.get(i + 1);
+      long start = level.getMinutes();
+      long range = next.getMinutes() - start;
+      long completedMax = ((maxProgressPercent + 1) * range - 1) / 100;
+      long to = Math.min(start + completedMax, next.getMinutes() - 1L);
+
+      if (start <= to) {
+        ranges.or(totalMinutes.goe(start).and(totalMinutes.loe(to)));
+      }
+    }
+    return ranges.hasValue() ? ranges : new BooleanBuilder(Expressions.FALSE);
   }
 
   private static BooleanBuilder currentLevelsIn(

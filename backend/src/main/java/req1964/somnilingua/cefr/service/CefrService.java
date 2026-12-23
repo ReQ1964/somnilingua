@@ -30,7 +30,8 @@ public class CefrService {
         .toList();
   }
 
-  public CefrProgressResponse calculateCefrLevel(long totalMinutes, List<CefrLevel> cefrLevels) {
+  public static CefrProgressResponse calculateCefrLevel(long totalMinutes,
+      List<CefrLevel> cefrLevels) {
     CefrLevel currentLevel = cefrLevels.stream()
         .filter(level -> level.getMinutes() <= totalMinutes)
         .max(Comparator.comparingInt(CefrLevel::getMinutes))
