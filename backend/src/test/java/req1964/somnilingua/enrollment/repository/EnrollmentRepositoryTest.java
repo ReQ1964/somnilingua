@@ -4,7 +4,6 @@ import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 import com.querydsl.core.BooleanBuilder;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,8 +43,11 @@ public class EnrollmentRepositoryTest {
 
   private User user;
 
+  private List<CefrLevel> cefrLevels;
+
   @BeforeEach
   public void setUp() {
+    cefrLevels = cefrRepository.findAllByOrderBySortOrderAsc();
     testEnrollment = new LanguageEnrollment();
 
     Language testLanguage = new Language();
@@ -165,8 +167,7 @@ public class EnrollmentRepositoryTest {
 
     assertThat(search(criteria))
         .extracting(enrollment -> enrollment.getLanguage().getCode())
-        .containsExactlyInAnyOrderElementsOf(expectedCodesForProgress(20, null,
-            "xx", 30, "de", germanMinutes, "es", spanishMinutes));
+        .containsExactly("de");
   }
 
   @Test
@@ -185,8 +186,7 @@ public class EnrollmentRepositoryTest {
 
     assertThat(search(criteria))
         .extracting(enrollment -> enrollment.getLanguage().getCode())
-        .containsExactlyInAnyOrderElementsOf(expectedCodesForProgress(50, null,
-            "xx", 30, "de", germanMinutes, "es", spanishMinutes));
+        .containsExactly("de");
   }
 
   @Test
@@ -205,8 +205,7 @@ public class EnrollmentRepositoryTest {
 
     assertThat(search(criteria))
         .extracting(enrollment -> enrollment.getLanguage().getCode())
-        .containsExactlyInAnyOrderElementsOf(expectedCodesForProgress(100, null,
-            "xx", 30, "de", germanMinutes, "es", spanishMinutes));
+        .containsExactly("de");
   }
 
   @Test
@@ -229,8 +228,7 @@ public class EnrollmentRepositoryTest {
 
     assertThat(search(criteria))
         .extracting(enrollment -> enrollment.getLanguage().getCode())
-        .containsExactlyInAnyOrderElementsOf(expectedCodesForProgress(null, 50,
-            "xx", 30, "de", germanMinutes, "es", spanishMinutes, "fr", frenchMinutes));
+        .containsExactlyInAnyOrder("xx", "de");
   }
 
   @Test
@@ -244,8 +242,7 @@ public class EnrollmentRepositoryTest {
 
     assertThat(search(criteria))
         .extracting(enrollment -> enrollment.getLanguage().getCode())
-        .containsExactlyInAnyOrderElementsOf(expectedCodesForProgress(null, 100,
-            "xx", 30, "de", germanMinutes));
+        .containsExactlyInAnyOrder("xx", "de");
   }
 
   @Test
@@ -268,8 +265,7 @@ public class EnrollmentRepositoryTest {
 
     assertThat(search(criteria))
         .extracting(enrollment -> enrollment.getLanguage().getCode())
-        .containsExactlyInAnyOrderElementsOf(expectedCodesForProgress(40, 60,
-            "xx", 30, "de", germanMinutes, "es", spanishMinutes, "fr", frenchMinutes));
+        .containsExactly("de");
   }
 
   @Test
@@ -364,17 +360,14 @@ public class EnrollmentRepositoryTest {
   }
 
   private CefrLevel cefrLevel(String level) {
-    return cefrRepository.findAllByOrderBySortOrderAsc().stream()
+    return cefrLevels.stream()
         .filter(item -> level.equals(item.getLevel()))
         .findFirst()
         .orElseThrow();
   }
 
   private int progressPercent(int totalMinutes) {
-    return CefrService.calculateCefrLevel(
-        totalMinutes,
-        cefrRepository.findAllByOrderBySortOrderAsc()
-    ).getProgressPercent();
+    return CefrService.calculateCefrLevel(totalMinutes, cefrLevels).getProgressPercent();
   }
 
   private int firstMinutesWithProgressAtLeast(CefrLevel level, CefrLevel next, int minPercent) {
@@ -401,25 +394,6 @@ public class EnrollmentRepositoryTest {
     return last;
   }
 
-  private List<String> expectedCodesForProgress(
-      Integer minProgressPercent,
-      Integer maxProgressPercent,
-      Object... codeAndMinutes
-  ) {
-    List<String> expected = new ArrayList<>();
-    for (int i = 0; i < codeAndMinutes.length; i += 2) {
-      String code = (String) codeAndMinutes[i];
-      int minutes = (Integer) codeAndMinutes[i + 1];
-      int progress = progressPercent(minutes);
-      boolean matchesMin = minProgressPercent == null || progress >= minProgressPercent;
-      boolean matchesMax = maxProgressPercent == null || progress <= maxProgressPercent;
-      if (matchesMin && matchesMax) {
-        expected.add(code);
-      }
-    }
-    return expected;
-  }
-
   private LanguageEnrollment enrollment(Language language, int dailyGoalMinutes, int starterMinutes) {
     return enrollment(user, language, dailyGoalMinutes, starterMinutes);
   }
@@ -441,7 +415,7 @@ public class EnrollmentRepositoryTest {
   private Iterable<LanguageEnrollment> search(LanguageEnrollmentsSearchCriteria criteria) {
     BooleanBuilder specs = LanguageEnrollmentsSearchRequestSpecifications.build(
         criteria,
-        cefrRepository.findAllByOrderBySortOrderAsc(),
+        cefrLevels,
         user
     );
     return enrollmentRepository.findAll(specs);
